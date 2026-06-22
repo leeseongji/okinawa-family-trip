@@ -1,0 +1,27 @@
+{% extends 'trips/base.html' %}
+{% block title %}준비물 체크 - 오키나와 가족여행{% endblock %}
+{% block content %}
+<h3 class="mb-4">준비물 체크</h3>
+
+{% if families %}
+    {% for family, items in families %}
+    <div class="card mb-3">
+        <div class="card-header fw-bold">{{ family }}</div>
+        <ul class="list-group list-group-flush">
+            {% for item in items %}
+            <li class="list-group-item">
+                <form method="post" class="d-flex align-items-center gap-2">
+                    {% csrf_token %}
+                    <input type="hidden" name="item_id" value="{{ item.pk }}">
+                    <input type="checkbox" class="form-check-input" onchange="this.form.submit()" {% if item.is_checked %}checked{% endif %}>
+                    <span {% if item.is_checked %}class="text-decoration-line-through text-muted"{% endif %}>{{ item.item }}</span>
+                </form>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endfor %}
+{% else %}
+    <p class="text-muted">표시할 준비물 체크리스트가 없습니다. 가족 계정에 가족이 연결되어 있는지 확인해주세요.</p>
+{% endif %}
+{% endblock %}

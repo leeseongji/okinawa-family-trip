@@ -1,0 +1,50 @@
+{% extends 'trips/base.html' %}
+{% block title %}{{ option.company_name }} - 렌터카 정보{% endblock %}
+{% block content %}
+<a href="{% url 'rentalcar_list' %}" class="btn btn-link mb-3">← 목록으로</a>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h3>{{ option.company_name }} - {{ option.car_type }}</h3>
+        <ul class="list-unstyled small text-muted">
+            <li>차량 대수: {{ option.car_count }}</li>
+            <li>탑승 가능: {{ option.passenger_capacity }}인승</li>
+            <li>카시트: {{ option.child_seat_count }} / 주니어시트: {{ option.junior_seat_count }}</li>
+            <li>수령 장소: {{ option.pickup_location }}</li>
+            <li>반납 장소: {{ option.return_location }}</li>
+            <li>보험 포함: {% if option.insurance_included %}포함{% else %}미포함{% endif %}</li>
+            <li>ETC 포함: {% if option.etc_included %}포함{% else %}미포함{% endif %}</li>
+            <li>주유 조건: {{ option.fuel_policy }}</li>
+            <li>총 비용: {{ option.total_price|default:0 }}원</li>
+            {% if option.booking_url %}<li><a href="{{ option.booking_url }}" target="_blank" rel="noopener">예약 링크</a></li>{% endif %}
+        </ul>
+    </div>
+</div>
+
+<h5>댓글 ({{ comments|length }})</h5>
+<form method="post" action="{% url 'rentalcar_comment_create' option.pk %}" class="mb-4">
+    {% csrf_token %}
+    {{ comment_form.content }}
+    <button type="submit" class="btn btn-primary mt-2">댓글 등록</button>
+</form>
+
+<ul class="list-group">
+    {% for comment in comments %}
+    <li class="list-group-item d-flex justify-content-between align-items-start">
+        <div>
+            <strong>{{ comment.user.username }}</strong>
+            <span class="text-muted small">{{ comment.created_at|date:"Y-m-d H:i" }}</span>
+            <div>{{ comment.content }}</div>
+        </div>
+        {% if comment.user == user or is_admin_user %}
+        <form method="post" action="{% url 'rentalcar_comment_delete' option.pk comment.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-outline-secondary">삭제</button>
+        </form>
+        {% endif %}
+    </li>
+    {% empty %}
+    <li class="list-group-item text-muted">아직 댓글이 없습니다.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

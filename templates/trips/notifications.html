@@ -1,0 +1,24 @@
+{% extends 'trips/base.html' %}
+{% block title %}댓글 알림 - 오키나와 가족여행{% endblock %}
+{% block content %}
+<h3 class="mb-4">새 댓글 알림</h3>
+
+<ul class="list-group">
+    {% for comment in recent_comments %}
+    <li class="list-group-item">
+        <span class="text-muted small">{{ comment.created_at|date:"Y-m-d H:i" }}</span>
+        <strong>{{ comment.user.username }}</strong>
+        {% if comment.place %}
+            님이 <a href="{% url 'place_detail' comment.place.pk %}">{{ comment.place.name }}</a>에 댓글을 남겼습니다.
+        {% elif comment.accommodation %}
+            님이 <a href="{% url 'accommodation_detail' comment.accommodation.pk %}">{{ comment.accommodation.name }}</a>에 댓글을 남겼습니다.
+        {% elif comment.rental_car_option %}
+            님이 <a href="{% url 'rentalcar_detail' comment.rental_car_option.pk %}">{{ comment.rental_car_option.company_name }}</a>에 댓글을 남겼습니다.
+        {% endif %}
+        <div class="small">{{ comment.content }}</div>
+    </li>
+    {% empty %}
+    <li class="list-group-item text-muted">새로운 댓글이 없습니다.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

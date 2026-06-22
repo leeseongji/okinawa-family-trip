@@ -1,0 +1,60 @@
+{% extends 'trips/base.html' %}
+{% block title %}장소 후보 - 오키나와 가족여행{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">장소 후보 / 투표</h3>
+    {% if is_admin_user %}
+    <a href="{% url 'place_create' %}" class="btn btn-primary">장소 후보 추가</a>
+    {% endif %}
+</div>
+
+<form method="get" class="row g-2 mb-4">
+    <div class="col-auto">
+        <select name="category" class="form-select" onchange="this.form.submit()">
+            <option value="">전체 카테고리</option>
+            {% for value, label in categories %}
+            <option value="{{ value }}" {% if value == selected_category %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-auto">
+        <select name="sort" class="form-select" onchange="this.form.submit()">
+            <option value="">최신순</option>
+            <option value="likes" {% if selected_sort == 'likes' %}selected{% endif %}>좋아요 많은 순</option>
+            <option value="area" {% if selected_sort == 'area' %}selected{% endif %}>지역별</option>
+            <option value="category" {% if selected_sort == 'category' %}selected{% endif %}>카테고리별</option>
+            <option value="rainy" {% if selected_sort == 'rainy' %}selected{% endif %}>비 오는 날 가능한 곳</option>
+            <option value="burden" {% if selected_sort == 'burden' %}selected{% endif %}>이동 부담 낮은 순</option>
+        </select>
+    </div>
+</form>
+
+<div class="row g-3">
+    {% for place in places %}
+    <div class="col-md-4 col-sm-6">
+        <div class="card h-100 place-card">
+            {% if place.image %}
+            <img src="{{ place.image.url }}" class="card-img-top" alt="{{ place.name }}">
+            {% endif %}
+            <div class="card-body">
+                <h5 class="card-title">
+                    {{ place.name }}
+                    {% if place.is_selected %}<span class="badge bg-success">확정</span>{% endif %}
+                </h5>
+                <p class="card-text text-muted small">{{ place.get_category_display }} · {{ place.area }}</p>
+                <p class="card-text small">아이 적합도: {{ place.get_child_friendly_level_display }}</p>
+                <p class="card-text small">비 오는 날: {% if place.rainy_day_available %}가능{% else %}불가{% endif %} / 이동 부담: {{ place.get_travel_burden_display }}</p>
+            </div>
+            <div class="card-footer d-flex justify-content-between align-items-center">
+                <span>좋아요 {{ place.like_count }} · 댓글 {{ place.comment_count }}</span>
+                <div>
+                    <a href="{% url 'place_detail' place.pk %}" class="btn btn-sm btn-primary">자세히</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <p class="text-muted">등록된 장소 후보가 없습니다.</p>
+    {% endfor %}
+</div>
+{% endblock %}

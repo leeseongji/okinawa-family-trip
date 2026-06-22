@@ -1,0 +1,23 @@
+{% extends 'trips/base.html' %}
+{% block title %}투표 - 오키나와 가족여행{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">투표</h3>
+    {% if is_admin_user %}
+    <a href="{% url 'poll_create' %}" class="btn btn-primary">투표 만들기</a>
+    {% endif %}
+</div>
+<ul class="list-group">
+    {% for poll in polls %}
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+        <div>
+            <a href="{% url 'poll_detail' poll.pk %}">{{ poll.title }}</a>
+            <span class="text-muted small">참여 {{ poll.voter_count }}명</span>
+        </div>
+        {% if poll.is_active %}<span class="badge bg-success">진행 중</span>{% else %}<span class="badge bg-secondary">마감</span>{% endif %}
+    </li>
+    {% empty %}
+    <p class="text-muted">아직 등록된 투표가 없습니다.</p>
+    {% endfor %}
+</ul>
+{% endblock %}

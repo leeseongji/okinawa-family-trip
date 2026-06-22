@@ -1,0 +1,53 @@
+{% extends 'trips/base.html' %}
+{% block title %}최종 일정 - 오키나와 가족여행{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">최종 일정</h3>
+    {% if is_admin_user %}
+    <a href="{% url 'schedule_create' %}" class="btn btn-primary">일정 추가</a>
+    {% endif %}
+</div>
+
+{% if days %}
+<ul class="nav nav-tabs mb-3" role="tablist">
+    {% for day_number, schedules in days %}
+    <li class="nav-item" role="presentation">
+        <button class="nav-link {% if forloop.first %}active{% endif %}" data-bs-toggle="tab" data-bs-target="#day-{{ day_number }}" type="button">
+            {{ day_number }}일차
+            <span class="text-muted small">{{ schedules.0.date|date:"n/j" }}</span>
+        </button>
+    </li>
+    {% endfor %}
+</ul>
+<div class="tab-content">
+    {% for day_number, schedules in days %}
+    <div class="tab-pane fade {% if forloop.first %}show active{% endif %}" id="day-{{ day_number }}">
+        <ul class="list-group list-group-flush">
+            {% for s in schedules %}
+            <li class="list-group-item">
+                <div class="d-flex justify-content-between align-items-start">
+                    <span><strong>{% if s.time %}{{ s.time|time:"H:i" }}{% else %}{{ s.time_label }}{% endif %}</strong> {{ s.title }}</span>
+                    <div class="d-flex align-items-center gap-2">
+                        {% if s.rainy_day_backup %}<span class="badge bg-info">비 오는 날 대체</span>{% endif %}
+                        {% if is_admin_user %}
+                        <a href="{% url 'schedule_update' s.pk %}" class="btn btn-sm btn-outline-secondary">수정</a>
+                        <form method="post" action="{% url 'schedule_delete' s.pk %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-danger">삭제</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+                {% if s.place %}<div class="text-muted small">장소: <a href="{% url 'place_detail' s.place.pk %}">{{ s.place.name }}</a></div>{% endif %}
+                {% if s.child_note %}<div class="text-muted small">아이 주의사항: {{ s.child_note }}</div>{% endif %}
+                {% if s.memo %}<div class="text-muted small">메모: {{ s.memo }}</div>{% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+    <p class="text-muted">아직 등록된 일정이 없습니다. 관리자가 일정을 확정하면 표시됩니다.</p>
+{% endif %}
+{% endblock %}

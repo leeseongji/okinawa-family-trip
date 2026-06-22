@@ -1,0 +1,76 @@
+{% extends 'trips/base.html' %}
+{% block title %}{{ accommodation.name }} - 오키나와 가족여행{% endblock %}
+{% block content %}
+<a href="{% url 'accommodation_list' %}" class="btn btn-link mb-3">← 목록으로</a>
+
+<div class="card mb-4">
+    {% if accommodation.image %}
+    <img src="{{ accommodation.image.url }}" class="card-img-top" style="height:260px; object-fit: cover;" alt="{{ accommodation.name }}">
+    {% endif %}
+    <div class="card-body">
+        <h3>{{ accommodation.name }}</h3>
+        <p class="text-muted">{{ accommodation.area }} · {{ accommodation.accommodation_type }}</p>
+        <ul class="list-unstyled small text-muted">
+            <li>객실 수: {{ accommodation.room_count }}</li>
+            <li>수영장: {% if accommodation.has_pool %}있음{% else %}없음{% endif %}</li>
+            <li>조식: {% if accommodation.has_breakfast %}있음{% else %}없음{% endif %}</li>
+            <li>주차: {% if accommodation.has_parking %}가능{% else %}불가{% endif %}</li>
+            <li>세탁기: {% if accommodation.has_laundry %}있음{% else %}없음{% endif %}</li>
+            <li>편의점 접근성: {% if accommodation.convenience_store_nearby %}좋음{% else %}보통{% endif %}</li>
+            <li>병원/약국 접근성: {% if accommodation.hospital_nearby %}좋음{% else %}보통{% endif %}</li>
+            <li>해변 접근성: {% if accommodation.beach_access %}좋음{% else %}보통{% endif %}</li>
+            <li>아이 침대/침대가드: {% if accommodation.child_bed_available %}가능{% else %}확인 필요{% endif %}</li>
+            <li>1박 가격: {{ accommodation.price_per_night|default:0 }}원</li>
+            <li>총 예상 가격: {{ accommodation.total_price|default:0 }}원</li>
+            {% if accommodation.booking_url %}<li><a href="{{ accommodation.booking_url }}" target="_blank" rel="noopener">예약 링크</a></li>{% endif %}
+        </ul>
+
+        <div class="mb-3">
+            {% if accommodation.safe_map_iframe %}
+            <div class="ratio ratio-16x9">
+                {{ accommodation.safe_map_iframe|safe }}
+            </div>
+            {% else %}
+            <a href="https://www.google.com/maps/search/?api=1&query={{ accommodation.map_query|urlencode }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary mb-2">구글맵에서 보기</a>
+            <div class="ratio ratio-16x9">
+                <iframe src="https://maps.google.com/maps?q={{ accommodation.map_query|urlencode }}&output=embed" style="border:0;" loading="lazy"></iframe>
+            </div>
+            {% endif %}
+        </div>
+
+        <form method="post" action="{% url 'accommodation_like_toggle' accommodation.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn {% if user_liked %}btn-danger{% else %}btn-outline-danger{% endif %}">
+                {% if user_liked %}♥ 좋아요 취소{% else %}♡ 좋아요{% endif %} ({{ accommodation.like_count }})
+            </button>
+        </form>
+    </div>
+</div>
+
+<h5>댓글 ({{ comments|length }})</h5>
+<form method="post" action="{% url 'accommodation_comment_create' accommodation.pk %}" class="mb-4">
+    {% csrf_token %}
+    {{ comment_form.content }}
+    <button type="submit" class="btn btn-primary mt-2">댓글 등록</button>
+</form>
+
+<ul class="list-group">
+    {% for comment in comments %}
+    <li class="list-group-item d-flex justify-content-between align-items-start">
+        <div>
+            <strong>{{ comment.user.username }}</strong>
+            <span class="text-muted small">{{ comment.created_at|date:"Y-m-d H:i" }}</span>
+            <div>{{ comment.content }}</div>
+        </div>
+        {% if comment.user == user or is_admin_user %}
+        <form method="post" action="{% url 'accommodation_comment_delete' accommodation.pk comment.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-outline-secondary">삭제</button>
+        </form>
+        {% endif %}
+    </li>
+    {% empty %}
+    <li class="list-group-item text-muted">아직 댓글이 없습니다.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

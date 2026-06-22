@@ -1,0 +1,64 @@
+{% extends 'trips/base.html' %}
+{% block title %}{{ place.name }} - 오키나와 가족여행{% endblock %}
+{% block content %}
+<a href="{% url 'place_list' %}" class="btn btn-link mb-3">← 목록으로</a>
+
+<div class="card mb-4">
+    {% if place.image %}
+    <img src="{{ place.image.url }}" class="card-img-top" style="height:260px;" alt="{{ place.name }}">
+    {% endif %}
+    <div class="card-body">
+        <h3>{{ place.name }} {% if place.is_selected %}<span class="badge bg-success">최종 일정 반영</span>{% endif %}</h3>
+        <p class="text-muted">{{ place.get_category_display }} · {{ place.area }}</p>
+        <p>{{ place.description }}</p>
+        <ul class="list-unstyled small text-muted">
+            <li>아이 적합도: {{ place.get_child_friendly_level_display }}</li>
+            <li>유모차 가능 여부: {% if place.stroller_available %}가능{% else %}불가{% endif %}</li>
+            <li>비 오는 날 가능 여부: {% if place.rainy_day_available %}가능{% else %}불가{% endif %}</li>
+            <li>예상 체류시간: {{ place.expected_time }}</li>
+            <li>이동 부담: {{ place.get_travel_burden_display }}</li>
+            <li>추천 연령: {{ place.recommended_age }}</li>
+        </ul>
+
+        {% if place.safe_map_iframe %}
+        <div class="ratio ratio-16x9 mb-3">
+            {{ place.safe_map_iframe|safe }}
+        </div>
+        {% endif %}
+
+        <form method="post" action="{% url 'place_like_toggle' place.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn {% if user_liked %}btn-danger{% else %}btn-outline-danger{% endif %}">
+                {% if user_liked %}♥ 좋아요 취소{% else %}♡ 좋아요{% endif %} ({{ place.like_count }})
+            </button>
+        </form>
+    </div>
+</div>
+
+<h5>댓글 ({{ comments|length }})</h5>
+<form method="post" action="{% url 'place_comment_create' place.pk %}" class="mb-4">
+    {% csrf_token %}
+    {{ comment_form.content }}
+    <button type="submit" class="btn btn-primary mt-2">댓글 등록</button>
+</form>
+
+<ul class="list-group">
+    {% for comment in comments %}
+    <li class="list-group-item d-flex justify-content-between align-items-start">
+        <div>
+            <strong>{{ comment.user.username }}</strong>
+            <span class="text-muted small">{{ comment.created_at|date:"Y-m-d H:i" }}</span>
+            <div>{{ comment.content }}</div>
+        </div>
+        {% if comment.user == user or is_admin_user %}
+        <form method="post" action="{% url 'place_comment_delete' place.pk comment.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-outline-secondary">삭제</button>
+        </form>
+        {% endif %}
+    </li>
+    {% empty %}
+    <li class="list-group-item text-muted">아직 댓글이 없습니다.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

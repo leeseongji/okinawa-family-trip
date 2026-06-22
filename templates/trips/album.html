@@ -1,0 +1,29 @@
+{% extends 'trips/base.html' %}
+{% block title %}여행 후 앨범 - 오키나와 가족여행{% endblock %}
+{% block content %}
+<h3 class="mb-4">여행 후 앨범</h3>
+
+<form method="get" class="row g-2 mb-4">
+    <div class="col-auto">
+        <select name="place" class="form-select" onchange="this.form.submit()">
+            <option value="">전체 장소</option>
+            {% for p in places %}
+            <option value="{{ p.pk }}" {% if request.GET.place == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+</form>
+
+<div class="row g-2">
+    {% for entry in photos %}
+    <div class="col-md-3 col-6">
+        <a href="{% url 'diary_detail' entry.diary.pk %}">
+            <img src="{{ entry.photo.image.url }}" class="img-fluid rounded mb-1" alt="{{ entry.diary.title }}">
+        </a>
+        <div class="small text-muted">{{ entry.diary.date }} · {{ entry.diary.title }}</div>
+    </div>
+    {% empty %}
+    <p class="text-muted">아직 등록된 사진이 없습니다.</p>
+    {% endfor %}
+</div>
+{% endblock %}

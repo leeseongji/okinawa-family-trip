@@ -1,0 +1,102 @@
+{% extends 'trips/base.html' %}
+{% block title %}숙소 후보 추가 - 오키나와 가족여행{% endblock %}
+{% block content %}
+<h3 class="mb-4">숙소 후보 추가</h3>
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <div class="mb-3">
+        <label class="form-label d-block">{{ form.map_link.label }}</label>
+        <div class="form-text">구글맵 앱에서 숙소를 검색한 뒤 <strong>공유</strong> 버튼을 눌러 나온 링크를 붙여넣으면 이름과 지도가 자동으로 채워집니다.</div>
+        {{ form.map_link }}
+        {% if form.map_link.errors %}<div class="text-danger small">{{ form.map_link.errors }}</div>{% endif %}
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label d-block">{{ form.name.label }}</label>
+        {{ form.name }}
+        {% if form.name.errors %}<div class="text-danger small">{{ form.name.errors }}</div>{% endif %}
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label d-block">{{ form.image.label }}</label>
+        {{ form.image }}
+        {% if form.image.errors %}<div class="text-danger small">{{ form.image.errors }}</div>{% endif %}
+    </div>
+
+    <details class="mb-3">
+        <summary class="mb-2">상세 정보 (선택, 나중에 채워도 됩니다)</summary>
+        <div class="border rounded p-3 mt-2">
+            <div class="mb-3">
+                <label class="form-label d-block">{{ form.map_embed_html.label }}</label>
+                <div class="form-text">구글맵 링크 자동 인식이 안 될 때만 사용하세요. 공유 → 지도 퍼가기(임베드) 코드를 붙여넣으세요.</div>
+                {{ form.map_embed_html }}
+                {% if form.map_embed_html.errors %}<div class="text-danger small">{{ form.map_embed_html.errors }}</div>{% endif %}
+            </div>
+            <div class="mb-3">
+                <label class="form-label d-block">{{ form.area.label }}</label>
+                {{ form.area }}
+            </div>
+            <div class="mb-3">
+                <label class="form-label d-block">{{ form.address.label }}</label>
+                {{ form.address }}
+            </div>
+            <div class="mb-3">
+                <label class="form-label d-block">{{ form.accommodation_type.label }}</label>
+                {{ form.accommodation_type }}
+            </div>
+            <div class="mb-3">
+                <label class="form-label d-block">{{ form.room_count.label }}</label>
+                {{ form.room_count }}
+            </div>
+            <div class="mb-3 form-check">
+                {{ form.has_pool }}
+                <label class="form-check-label">{{ form.has_pool.label }}</label>
+            </div>
+            <div class="mb-3 form-check">
+                {{ form.has_breakfast }}
+                <label class="form-check-label">{{ form.has_breakfast.label }}</label>
+            </div>
+            <div class="mb-3 form-check">
+                {{ form.has_parking }}
+                <label class="form-check-label">{{ form.has_parking.label }}</label>
+            </div>
+            <div class="mb-3 form-check">
+                {{ form.has_laundry }}
+                <label class="form-check-label">{{ form.has_laundry.label }}</label>
+            </div>
+            <div class="mb-3 form-check">
+                {{ form.convenience_store_nearby }}
+                <label class="form-check-label">{{ form.convenience_store_nearby.label }}</label>
+            </div>
+            <div class="mb-3 form-check">
+                {{ form.hospital_nearby }}
+                <label class="form-check-label">{{ form.hospital_nearby.label }}</label>
+            </div>
+            <div class="mb-3 form-check">
+                {{ form.beach_access }}
+                <label class="form-check-label">{{ form.beach_access.label }}</label>
+            </div>
+            <div class="mb-3 form-check">
+                {{ form.child_bed_available }}
+                <label class="form-check-label">{{ form.child_bed_available.label }}</label>
+            </div>
+            <div class="mb-3">
+                <label class="form-label d-block">{{ form.price_per_night.label }}</label>
+                {{ form.price_per_night }}
+            </div>
+            <div class="mb-3">
+                <label class="form-label d-block">{{ form.total_price.label }}</label>
+                {{ form.total_price }}
+            </div>
+            <div class="mb-3">
+                <label class="form-label d-block">{{ form.booking_url.label }}</label>
+                {{ form.booking_url }}
+            </div>
+        </div>
+    </details>
+
+    <button type="submit" class="btn btn-primary">등록</button>
+    <a href="{% url 'accommodation_list' %}" class="btn btn-secondary">취소</a>
+</form>
+{% endblock %}

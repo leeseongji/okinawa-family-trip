@@ -1,0 +1,46 @@
+{% extends 'trips/base.html' %}
+{% block title %}렌터카 정보 - 오키나와 가족여행{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">렌터카 정보</h3>
+    {% if is_admin_user %}
+    <a href="{% url 'rentalcar_create' %}" class="btn btn-primary">렌터카 후보 추가</a>
+    {% endif %}
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5 class="card-title">렌터카 검색하기</h5>
+        <p class="card-text text-muted small mb-3">아래 사이트를 눌러 나하공항 픽업/반납(9/11~9/14) 기준으로 바로 검색할 수 있습니다.</p>
+        <div class="d-flex flex-wrap gap-2">
+            {% for link in search_links %}
+            <a href="{{ link.url }}" target="_blank" rel="noopener" class="btn btn-outline-primary">{{ link.name }}에서 검색</a>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    {% for option in options %}
+    <div class="col-md-4 col-sm-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">{{ option.company_name }}</h5>
+                <p class="card-text text-muted small">{{ option.car_type }} · {{ option.car_count }}대</p>
+                <ul class="list-unstyled small text-muted mb-2">
+                    <li>탑승 가능: {{ option.passenger_capacity }}인승</li>
+                    <li>카시트 {{ option.child_seat_count }} / 주니어시트 {{ option.junior_seat_count }}</li>
+                    <li>총 비용: {{ option.total_price|default:0 }}원</li>
+                </ul>
+            </div>
+            <div class="card-footer d-flex justify-content-between">
+                <span>댓글 {{ option.comment_count }}</span>
+                <a href="{% url 'rentalcar_detail' option.pk %}" class="btn btn-sm btn-primary">자세히</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <p class="text-muted">등록된 렌터카 후보가 없습니다.</p>
+    {% endfor %}
+</div>
+{% endblock %}

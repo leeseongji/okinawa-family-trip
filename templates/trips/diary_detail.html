@@ -1,0 +1,33 @@
+{% extends 'trips/base.html' %}
+{% block title %}{{ diary.title }} - 여행일지{% endblock %}
+{% block content %}
+<a href="{% url 'diary_list' %}" class="btn btn-link mb-3">← 목록으로</a>
+
+<div class="card">
+    <div class="card-body">
+        <div class="d-flex justify-content-between">
+            <h3>{{ diary.title }}</h3>
+            {% if can_edit %}
+            <div>
+                <a href="{% url 'diary_update' diary.pk %}" class="btn btn-sm btn-outline-secondary">수정</a>
+                <a href="{% url 'diary_delete' diary.pk %}" class="btn btn-sm btn-outline-danger">삭제</a>
+            </div>
+            {% endif %}
+        </div>
+        <p class="text-muted">{{ diary.date }} · {{ diary.author.username }}{% if diary.family %} · {{ diary.family.name }}{% endif %}{% if diary.place %} · {{ diary.place.name }}{% endif %}</p>
+        <p style="white-space: pre-line;">{{ diary.content }}</p>
+
+        {% if diary.photos.all %}
+        <div class="row g-2">
+            {% for photo in diary.photos.all %}
+            <div class="col-md-3 col-6">
+                <img src="{{ photo.image.url }}" class="img-fluid rounded" alt="여행일지 사진">
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <p class="text-muted small mt-3">작성일: {{ diary.created_at|date:"Y-m-d H:i" }} / 수정일: {{ diary.updated_at|date:"Y-m-d H:i" }}</p>
+    </div>
+</div>
+{% endblock %}

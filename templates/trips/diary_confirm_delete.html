@@ -1,0 +1,11 @@
+{% extends 'trips/base.html' %}
+{% block title %}여행일지 삭제 - 오키나와 가족여행{% endblock %}
+{% block content %}
+<h3 class="mb-4">여행일지 삭제</h3>
+<p>"{{ diary.title }}" 여행일지를 삭제하시겠습니까?</p>
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">삭제</button>
+    <a href="{% url 'diary_detail' diary.pk %}" class="btn btn-secondary">취소</a>
+</form>
+{% endblock %}

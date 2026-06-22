@@ -1,0 +1,25 @@
+{% extends 'trips/base.html' %}
+{% block title %}최종 일정 {% if mode == 'update' %}수정{% else %}추가{% endif %} - 오키나와 가족여행{% endblock %}
+{% block content %}
+<h3 class="mb-4">최종 일정 {% if mode == 'update' %}수정{% else %}추가{% endif %}</h3>
+<p class="text-muted small">날짜를 클릭해서 선택하면 자동으로 몇 일차인지 계산됩니다. (여행 기간: {{ trip_start|date:"n월 j일" }} ~ {{ trip_end|date:"n월 j일" }})</p>
+<form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+    <div class="mb-3">
+        {% if field.field.widget.input_type == 'checkbox' %}
+            <div class="form-check">
+                {{ field }}
+                <label class="form-check-label">{{ field.label }}</label>
+            </div>
+        {% else %}
+            <label class="form-label d-block">{{ field.label }}</label>
+            {{ field }}
+        {% endif %}
+        {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
+    </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary">{% if mode == 'update' %}수정{% else %}등록{% endif %}</button>
+    <a href="{% url 'schedule_list' %}" class="btn btn-secondary">취소</a>
+</form>
+{% endblock %}

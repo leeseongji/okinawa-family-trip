@@ -1,0 +1,39 @@
+{% extends 'trips/base.html' %}
+{% block title %}여행일지 - 오키나와 가족여행{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>여행일지</h3>
+    <a href="{% url 'diary_create' %}" class="btn btn-primary">새 여행일지 작성</a>
+</div>
+
+<form method="get" class="row g-2 mb-4">
+    <div class="col-auto">
+        <input type="date" name="date" value="{{ request.GET.date }}" class="form-control" onchange="this.form.submit()">
+    </div>
+    <div class="col-auto">
+        <select name="place" class="form-select" onchange="this.form.submit()">
+            <option value="">전체 장소</option>
+            {% for p in places %}
+            <option value="{{ p.pk }}" {% if request.GET.place == p.pk|stringformat:"s" %}selected{% endif %}>{{ p.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+</form>
+
+<div class="row g-3">
+    {% for diary in diaries %}
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">{{ diary.title }}</h5>
+                <p class="card-text text-muted small">{{ diary.date }} · {{ diary.author.username }}{% if diary.family %} · {{ diary.family.name }}{% endif %}{% if diary.place %} · {{ diary.place.name }}{% endif %}</p>
+                <p class="card-text">{{ diary.content|truncatechars:80 }}</p>
+                <a href="{% url 'diary_detail' diary.pk %}" class="btn btn-sm btn-outline-primary">자세히 보기</a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <p class="text-muted">아직 작성된 여행일지가 없습니다.</p>
+    {% endfor %}
+</div>
+{% endblock %}

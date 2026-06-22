@@ -1,0 +1,35 @@
+{% extends 'trips/base.html' %}
+{% block title %}좋아요 순위 통계 - 오키나와 가족여행{% endblock %}
+{% block content %}
+<h3 class="mb-4">좋아요 순위 통계</h3>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <h5>장소 후보 순위</h5>
+        <ol class="list-group list-group-numbered">
+            {% for place in places %}
+            <li class="list-group-item d-flex justify-content-between">
+                <a href="{% url 'place_detail' place.pk %}">{{ place.name }}</a>
+                <span class="badge bg-primary">{{ place.num_likes }}</span>
+            </li>
+            {% empty %}
+            <li class="list-group-item text-muted">등록된 장소가 없습니다.</li>
+            {% endfor %}
+        </ol>
+    </div>
+
+    <div class="col-md-6">
+        <h5>숙소 후보 순위</h5>
+        <ol class="list-group list-group-numbered">
+            {% for acc in accommodations %}
+            <li class="list-group-item d-flex justify-content-between">
+                <a href="{% url 'accommodation_detail' acc.pk %}">{{ acc.name }}</a>
+                <span class="badge bg-primary">{{ acc.num_likes }}</span>
+            </li>
+            {% empty %}
+            <li class="list-group-item text-muted">등록된 숙소가 없습니다.</li>
+            {% endfor %}
+        </ol>
+    </div>
+</div>
+{% endblock %}
